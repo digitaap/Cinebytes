@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>CineBites Counter</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--line:#2a2e38;--text:#f2f3f5;--mute:#9aa0ac;--accent:#ff6a3d;--ok:#35c27a;--warn:#f5b73b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:14px}
+h1{font-size:22px;margin:0}h1 span{color:var(--accent)}
+h2{font-size:15px;margin:0 0 10px;text-transform:uppercase;letter-spacing:1px;color:var(--mute)}
+input,select{padding:11px;border-radius:10px;border:1px solid var(--line);background:#12151b;color:var(--text);font-size:15px;width:100%}
+button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:14px;background:var(--accent);color:#000}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--text)}
+button.ok{background:var(--ok)}button.warn{background:var(--warn)}
+.top{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tools select{width:auto}
+.login{max-width:360px;margin:12vh auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.login input{margin:8px 0}
+.board{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media(max-width:900px){.board{grid-template-columns:1fr}}
+.col{background:#13161c;border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px}
+.o{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.o.new{border-color:var(--accent)}
+.o .id{font-weight:800;letter-spacing:2px;color:var(--accent)}
+.o .seat{font-size:18px;font-weight:700;margin:2px 0}
+.o small{color:var(--mute)}
+.o ul{margin:8px 0;padding-left:18px}
+.tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;margin-right:4px}
+.tag.unpaid{background:var(--warn);color:#000}.tag.paid{background:var(--ok);color:#000}
+.o .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:#12151b;color:var(--text);cursor:pointer;font-size:14px}
+.chip.off{background:#e5484d33;border-color:#e5484d;text-decoration:line-through;color:#ff9a9a}
+.form{display:grid;grid-template-columns:2fr 1fr 1fr 1fr auto;gap:8px;margin-top:10px}
+@media(max-width:700px){.form{grid-template-columns:1fr 1fr}}
+.err{color:#ff7b7b;margin-top:6px}
+.hide{display:none}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login">
+  <h1>Cine<span>Bites</span> Counter</h1>
+  <p style="color:var(--mute)">Sirf staff ke liye</p>
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="pass" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="loginBtn" style="width:100%;margin-top:6px">Login</button>
+  <div class="err" id="loginErr"></div>
+</div>
+
+<div id="app" class="wrap hide">
+  <div class="top">
+    <h1>Cine<span>Bites</span> Counter</h1>
+    <div class="tools">
+      <select id="screenFilter"><option value="">Saare screens</option></select>
+      <button class="ghost" id="soundBtn">Sound off</button>
+      <button class="ghost" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="col"><h2>New <span id="c_new"></span></h2><div id="new"></div></div>
+    <div class="col"><h2>Preparing <span id="c_preparing"></span></h2><div id="preparing"></div></div>
+    <div class="col"><h2>Ready <span id="c_ready"></span></h2><div id="ready"></div></div>
+    <div class="col"><h2>Delivered (aaj) <span id="c_delivered"></span></h2><div id="delivered"></div></div>
+  </div>
+
+  <div class="panel">
+    <h2>Aaj ki kamai</h2>
+    <div id="stats">-</div>
+  </div>
+
+  <div class="panel">
+    <h2>Sold out today</h2>
+    <div class="sub" style="color:var(--mute);margin-bottom:8px">Item pe tap karo to customers ko dikhna band. Dobara tap karo to wapas.</div>
+    <div class="chips" id="soldout"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Menu manage karo</h2>
+    <button class="ghost" id="seedBtn">Sample menu load karo</button>
+    <div class="form">
+      <input id="mName" placeholder="Item ka naam">
+      <input id="mPrice" type="number" placeholder="Price ₹">
+      <input id="mCat" placeholder="Category (Snacks)">
+      <select id="mVeg"><option value="1">Veg</option><option value="0">Non-veg</option></select>
+      <button id="mAdd">Add</button>
+    </div>
+    <div id="menuList" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cinema-config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const rs = n => '₹' + n;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+firebase.initializeApp(window.FIREBASE_CONFIG);
+const auth = firebase.auth(), db = firebase.firestore();
+let orders = [], menu = [], sound = false, firstLoad = true, unsubO, unsubM, actx;
+
+$('screenFilter').innerHTML += window.CINEMA.screens.map(s=>`<option>${s}</option>`).join('');
+
+$('loginBtn').onclick = async () => {
+  $('loginErr').textContent = '';
+  try{ await auth.signInWithEmailAndPassword($('email').value.trim(), $('pass').value); }
+  catch(e){ $('loginErr').textContent = 'Email ya password galat hai'; }
+};
+$('pass').onkeydown = e => { if(e.key==='Enter') $('loginBtn').click(); };
+$('logoutBtn').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(u => {
+  $('loginView').classList.toggle('hide', !!u);
+  $('app').classList.toggle('hide', !u);
+  if(unsubO) unsubO(); if(unsubM) unsubM();
+  if(!u) return;
+  firstLoad = true;
+  unsubO = db.collection('orders').orderBy('createdAt','desc').limit(200).onSnapshot(snap => {
+    if(!firstLoad && snap.docChanges().some(c=>c.type==='added')) beep();
+    firstLoad = false;
+    orders = snap.docs.map(d=>({id:d.id,...d.data()})); render();
+  }, e => alert('Orders load nahi hue: ' + e.message));
+  unsubM = db.collection('menu').orderBy('order').onSnapshot(snap => {
+    menu = snap.docs.map(d=>({id:d.id,...d.data()})); renderMenu();
+  });
+});
+
+function beep(){
+  if(!sound) return;
+  try{ const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
+    o.frequency.value = 880; g.gain.value = .2; o.start(); o.stop(actx.currentTime+.25); }catch(e){}
+}
+$('soundBtn').onclick = () => {
+  sound = !sound; if(sound){ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); beep(); }
+  $('soundBtn').textContent = sound ? 'Sound on' : 'Sound off';
+};
+$('screenFilter').onchange = render;
+
+const today = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+function render(){
+  const f = $('screenFilter').value, t0 = today();
+  const list = orders.filter(o => (!f || o.screen===f));
+  ['new','preparing','ready','delivered'].forEach(s => {
+    let l = list.filter(o=>o.status===s);
+    if(s==='delivered') l = l.filter(o=>o.createdAt && o.createdAt.toDate() >= t0);
+    $('c_'+s).textContent = '(' + l.length + ')';
+    // oldest first in active columns
+    if(s!=='delivered') l = [...l].reverse();
+    $(s).innerHTML = l.map(card).join('') || '<small style="color:var(--mute)">Koi order nahi</small>';
+  });
+  const done = orders.filter(o=>o.createdAt && o.createdAt.toDate()>=t0);
+  const paid = done.filter(o=>o.paid).reduce((a,o)=>a+o.total,0);
+  const unpaid = done.filter(o=>!o.paid).reduce((a,o)=>a+o.total,0);
+  $('stats').innerHTML = `Aaj ke orders: <b>${done.length}</b> · Payment mila: <b style="color:var(--ok)">${rs(paid)}</b> · Baaki: <b style="color:var(--warn)">${rs(unpaid)}</b>`;
+}
+function card(o){
+  const time = o.createdAt ? o.createdAt.toDate().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}) : '';
+  const next = {new:['preparing','Start preparing','warn'], preparing:['ready','Mark ready','ok'], ready:['delivered','Mark delivered','ok']}[o.status];
+  const payTag = o.paid ? '<span class="tag paid">PAID</span>' : (o.payMethod==='seat' ? '<span class="tag unpaid">Collect at seat</span>' : '<span class="tag unpaid">UPI check karo</span>');
+  return `<div class="o ${o.status}">
+    <div><span class="id">${o.id}</span> <small>${time}</small></div>
+    <div class="seat">${esc(o.screen)} · Row ${esc(o.row)} Seat ${esc(o.seat)}</div>
+    <small>${esc(o.name)} · ${esc(o.mobile)}<br>${esc(o.movie)} · ${esc(o.showTime)} · ${esc(o.slot)}</small>
+    <ul>${o.items.map(i=>`<li>${i.qty} × ${esc(i.name)}</li>`).join('')}</ul>
+    ${o.note?`<small>Note: ${esc(o.note)}</small><br>`:''}
+    <div>${payTag} <b>${rs(o.total)}</b>${o.tip?` <small>(tip ${rs(o.tip)})</small>`:''}</div>
+    <div class="acts">
+      ${next?`<button class="${next[2]}" onclick="setStatus('${o.id}','${next[0]}')">${next[1]}</button>`:''}
+      ${!o.paid?`<button class="ghost" onclick="markPaid('${o.id}')">Cash/UPI received</button>`:''}
+    </div></div>`;
+}
+window.setStatus = (id,s) => db.collection('orders').doc(id).update({status:s});
+window.markPaid = id => { if(confirm('Payment mil gaya?')) db.collection('orders').doc(id).update({paid:true}); };
+
+function renderMenu(){
+  $('soldout').innerHTML = menu.map(m=>`<div class="chip ${m.soldOut?'off':''}" onclick="toggleSold('${m.id}',${!m.soldOut})">${esc(m.name)}</div>`).join('') || '<small>Pehle menu add karo</small>';
+  $('menuList').innerHTML = menu.map(m=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)">
+    <span>${esc(m.name)} <small style="color:var(--mute)">${esc(m.category||'')} · ${rs(m.price)} · ${m.veg===false?'Non-veg':'Veg'}</small></span>
+    <span><button class="ghost" onclick="editPrice('${m.id}',${m.price})">Price</button> <button class="ghost" onclick="delItem('${m.id}')">Delete</button></span></div>`).join('');
+}
+window.toggleSold = (id,v) => db.collection('menu').doc(id).update({soldOut:v});
+window.editPrice = (id,p) => { const n = prompt('Naya price (₹)', p); if(n && +n>0) db.collection('menu').doc(id).update({price:+n}); };
+window.delItem = id => { if(confirm('Delete karna hai?')) db.collection('menu').doc(id).delete(); };
+$('mAdd').onclick = async () => {
+  const name = $('mName').value.trim(), price = +$('mPrice').value;
+  if(!name || !(price>0)) return alert('Naam aur price likho');
+  await db.collection('menu').add({name, price, category:$('mCat').value.trim()||'Snacks', veg:$('mVeg').value==='1', soldOut:false, order:Date.now()});
+  $('mName').value = $('mPrice').value = '';
+};
+$('seedBtn').onclick = async () => {
+  if(menu.length && !confirm('Menu me pehle se items hain. Phir bhi sample add karein?')) return;
+  const S = window.DEFAULT_MENU || [];
+  const b = db.batch(); S.forEach((m,i)=>b.set(db.collection('menu').doc(), {name:m.name,price:m.price,category:m.category,emoji:m.emoji||'',veg:m.veg!==false,soldOut:false,order:Date.now()+i}));
+  await b.commit();
+};
+</script>
+</body>
+</html>
